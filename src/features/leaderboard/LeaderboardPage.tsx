@@ -165,9 +165,6 @@ export function LeaderboardPage() {
                 canPin={authed}
                 onTogglePin={onTogglePin}
               />
-              <p className="px-5 py-4 text-sm text-slate-500">
-                Showing {fmtInt(filtered.length)} of {fmtInt(rows.length)} miners
-              </p>
             </>
           )}
         </Panel>

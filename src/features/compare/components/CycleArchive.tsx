@@ -12,7 +12,11 @@ import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Table, THead, TBody, Th, Td } from '@/components/ui/Table';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePagination } from '@/hooks/usePagination';
 import { useMinerCycleSeries } from '@/features/cycles/api';
+
+const PAGE_SIZE = 12;
 import { fmtWeight, fmtLoss, fmtNum } from '@/lib/format';
 import { cn } from '@/lib/cn';
 import { COLOR_A, COLOR_B, winner } from '../utils';
@@ -55,6 +59,10 @@ export function CycleArchive({
     const s = new Set<number>([...moveA.keys(), ...moveB.keys()]);
     return [...s].sort((x, y) => x - y);
   }, [moveA, moveB]);
+
+  // Table paginates over cycles newest-first; the chart above always shows all.
+  const tableCycles = useMemo(() => [...cycles].reverse(), [cycles]);
+  const pager = usePagination(tableCycles, PAGE_SIZE);
 
   if (a.isLoading || b.isLoading) return <Skeleton className="h-72" />;
 
@@ -129,7 +137,7 @@ export function CycleArchive({
           </tr>
         </THead>
         <TBody>
-          {[...cycles].reverse().map((c) => {
+          {pager.pageItems.map((c) => {
             const ra = moveA.get(c);
             const rb = moveB.get(c);
             const open = openCycle === c;
@@ -160,6 +168,16 @@ export function CycleArchive({
           })}
         </TBody>
       </Table>
+      <Pagination
+        page={pager.page}
+        totalPages={pager.totalPages}
+        total={pager.total}
+        start={pager.start}
+        end={pager.end}
+        onPage={pager.setPage}
+        noun="cycles"
+        className="px-0"
+      />
       <p className="text-2xs text-slate-500">Click a cycle to see the 5 validators&apos; scores for that cycle.</p>
     </div>
   );

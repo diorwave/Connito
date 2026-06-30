@@ -1,9 +1,13 @@
 import { Trash2, Server } from 'lucide-react';
 import { Table, THead, TBody, Th, Td } from '@/components/ui/Table';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePagination } from '@/hooks/usePagination';
 import { cn } from '@/lib/cn';
 import { fmtUptime, fmtOrDash } from '../format';
 import type { HardwareItem } from '@/api/types/hardware';
+
+const PAGE_SIZE = 10;
 
 /** Color a temperature reading (green→amber→red) like the design's bars. */
 function tempTone(c: number | null): { text: string; bar: string; pct: number } {
@@ -23,6 +27,8 @@ export function HardwareTable({
   onRemove: (id: string) => void;
   removingId: string | null;
 }) {
+  const pager = usePagination(items, PAGE_SIZE);
+
   if (items.length === 0) {
     return (
       <EmptyState
@@ -33,6 +39,7 @@ export function HardwareTable({
   }
 
   return (
+    <>
     <Table>
       <THead>
         <tr>
@@ -48,7 +55,7 @@ export function HardwareTable({
         </tr>
       </THead>
       <TBody>
-        {items.map((it) => {
+        {pager.pageItems.map((it) => {
           const m = it.metrics;
           const t = tempTone(m.temperature_c);
           return (
@@ -150,5 +157,15 @@ export function HardwareTable({
         })}
       </TBody>
     </Table>
+    <Pagination
+      page={pager.page}
+      totalPages={pager.totalPages}
+      total={pager.total}
+      start={pager.start}
+      end={pager.end}
+      onPage={pager.setPage}
+      noun="servers"
+    />
+    </>
   );
 }

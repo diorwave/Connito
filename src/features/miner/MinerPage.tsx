@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useLeaderboard, useStatusCodes } from '@/features/leaderboard/api';
-import { deriveRows, countActiveValidators } from '@/features/leaderboard/utils/deriveRow';
+import { deriveRows, countActiveValidators, validatorsFromHealth } from '@/features/leaderboard/utils/deriveRow';
+import { MinerCycleMetrics } from '@/features/cycles/components/MinerCycleMetrics';
 import { useAuth } from '@/features/auth/context';
 import { LoginView } from '@/features/auth/LoginView';
 import { useMinerHistory } from './api';
@@ -57,6 +58,11 @@ export function MinerPage() {
     }
     return rows.find((r) => r.uid === Number(explicitUid)) ?? null;
   }, [rows, isMyMiner, session, explicitUid]);
+
+  const validators = useMemo(
+    () => (lb.data ? validatorsFromHealth(lb.data.meta.validator_health) : []),
+    [lb.data],
+  );
 
   const uid = isMyMiner ? (derived ? String(derived.uid) : '') : (explicitUid ?? '');
   useDocumentTitle(isMyMiner ? 'My Miner · Connito SN102' : `Miner ${uid} · Connito SN102`);
@@ -140,6 +146,12 @@ export function MinerPage() {
           {derived && rows && (
             <Panel title="Rankings by indicator">
               <IndicatorRankings row={derived} rows={rows} />
+            </Panel>
+          )}
+
+          {uid && (
+            <Panel title="Per-cycle metrics (archived)" bodyClassName="p-0">
+              <MinerCycleMetrics uid={uid} validators={validators} />
             </Panel>
           )}
 

@@ -6,6 +6,10 @@ import { LeaderboardRow } from './LeaderboardRow';
 import { useSort, type SortColumn, type SortDir } from '../hooks/useSort';
 import { validatorEmptyReason, type DerivedRow, type Validator } from '../utils/deriveRow';
 import { cn } from '@/lib/cn';
+import { usePagination } from '@/hooks/usePagination';
+import { Pagination } from '@/components/ui/Pagination';
+
+const PAGE_SIZE = 25;
 
 interface Props {
   rows: DerivedRow[];
@@ -112,11 +116,15 @@ export function LeaderboardTable({
     />
   );
 
+  // Pinned rows always show on top; the rest paginate.
+  const pager = usePagination(restRows, PAGE_SIZE);
+
   if (rows.length === 0) {
     return <EmptyState title="No miners in this snapshot" />;
   }
 
   return (
+    <>
     <Table>
       <THead>
         <tr>
@@ -163,9 +171,19 @@ export function LeaderboardTable({
           />
         ))}
         {pinnedRows.map(renderRow)}
-        {restRows.map(renderRow)}
+        {pager.pageItems.map(renderRow)}
       </TBody>
     </Table>
+    <Pagination
+      page={pager.page}
+      totalPages={pager.totalPages}
+      total={pager.total}
+      start={pager.start}
+      end={pager.end}
+      onPage={pager.setPage}
+      noun="miners"
+    />
+    </>
   );
 }
 

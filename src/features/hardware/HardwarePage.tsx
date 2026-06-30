@@ -122,9 +122,6 @@ export function HardwarePage() {
               onRemove={(id) => remove.mutate(id)}
               removingId={remove.isPending ? (remove.variables ?? null) : null}
             />
-            <p className="px-5 py-4 text-sm text-slate-500">
-              Showing {fmtInt(filtered.length)} of {fmtInt(items.length)} servers
-            </p>
           </>
         )}
       </Panel>
