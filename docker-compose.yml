@@ -1,0 +1,55 @@
+# Connito SN102 — full stack: postgres + api + web (Vite frontend).
+# Reads stay on the public Connito API (not proxied here); control goes to `api`.
+#   docker-compose up --build   →  web :5173, api :8080
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: connito
+      POSTGRES_PASSWORD: connito
+      POSTGRES_DB: connito
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U connito -d connito"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Not exposed publicly; only the api talks to it.
+    expose:
+      - "5432"
+
+  api:
+    build: ./apps/api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ./apps/api/.env
+    environment:
+      # Override DB host to the compose service regardless of .env.
+      DATABASE_URL: postgresql+asyncpg://connito:connito@postgres:5432/connito
+    ports:
+      - "8080:8080"
+    # The API starts WITHOUT the SSH key (it's read lazily, only when a control action
+    # runs). To enable real control, create ./apps/api/secrets/{dashboard_ssh_key,
+    # known_hosts} and uncomment the mounts below (inject at runtime, never in the image).
+    # volumes:
+    #   - ./apps/api/secrets/dashboard_ssh_key:/run/secrets/dashboard_ssh_key:ro
+    #   - ./apps/api/secrets/known_hosts:/run/secrets/known_hosts:ro
+
+  web:
+    build: .
+    depends_on:
+      - api
+    environment:
+      # Read by Vite's dev proxy (vite.config.ts) to inject the Taostats key
+      # server-side; stays out of the browser bundle. Empty ⇒ local immunity heuristic.
+      TAOSTATS_API_KEY: ${TAOSTATS_API_KEY:-}
+      # The browser (on the host) reaches the api via its published port.
+      VITE_BACKEND_BASE_URL: http://localhost:8080
+    ports:
+      - "5173:5173"
+
+volumes:
+  pgdata:

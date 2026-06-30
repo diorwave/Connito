@@ -1,0 +1,44 @@
+/*
+ * Connito design tokens — single source of truth for non-Tailwind surfaces
+ * (recharts axis/grid colors, scrollbars). Keep in sync with tailwind.config.ts.
+ */
+:root {
+  --bg: #070b12;
+  --bg-raised: #0f172a;
+  --bg-inset: #080d16;
+  --bg-hover: #1e293b;
+
+  --border: #1e293b;
+  --border-strong: #334155;
+
+  --fg: #f1f5f9;
+  --fg-muted: #94a3b8;
+  --fg-faint: #64748b;
+
+  --accent: #60a5fa;
+  --accent-dim: #2563eb;
+
+  --up: #34d399;
+  --down: #f87171;
+  --warn: #fbbf24;
+
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+}
+
+/* Thin terminal-style scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}

@@ -1,0 +1,20 @@
+# Never ship the host's node_modules (plain-copy, wrong platform) — npm ci rebuilds it.
+node_modules
+dist
+*.tsbuildinfo
+
+# Secrets / local env stay out of the image; injected at runtime via compose env.
+.env
+.env.local
+.env.*.local
+
+# Backend build artifacts (api has its own build context under apps/api).
+apps/api/.venv
+apps/api/connito.db
+**/__pycache__
+*.egg-info
+
+# VCS / misc
+.git
+.github
+*.log

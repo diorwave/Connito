@@ -1,0 +1,1 @@
+{"data":{"codes":{"0":"ok","1":"non_finite_loss","2":"statedict_parse_failed","3":"signature_invalid","4":"hash_mismatch","5":"expert_group_or_nan","6":"no_chain_commit","7":"download_failed","8":"oom","9":"timeout","10":"deadline_exceeded","11":"rpc_error","99":"unknown"}},"meta":{"source_contract":"Connito connito/shared/telemetry.py EVAL_STATUS_CODES @ a9b7611"}}

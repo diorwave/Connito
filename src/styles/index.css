@@ -1,0 +1,26 @@
+@import './theme.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-feature-settings: 'tnum' 1; /* tabular figures so numeric columns align */
+  }
+  /* Numeric / identifier cells use tabular mono throughout the app. */
+  .num {
+    @apply font-mono tabular-nums;
+  }
+}
+
+@layer utilities {
+  /* Faint top→bottom fade used on the app shell header. */
+  .bg-grid {
+    background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.015), transparent 120px);
+  }
+}
